@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --surface-bg: #fffbf5;
+    --surface-card: #ffffff;
+    --surface-subtle: #f7efe4;
+    --text-primary: #1c2434;
+    --text-secondary: #4e5969;
+    --border-soft: #eadfce;
+    --brand-primary: #e85d4a;
+    --brand-primary-dark: #c94635;
+    --brand-matcha: #2f855a;
+    --brand-gold: #d97706;
+    --brand-indigo: #2c4c7e;
+  }
+
+  .dark {
+    --surface-bg: #121720;
+    --surface-card: #1a2130;
+    --surface-subtle: #232c3e;
+    --text-primary: #f4f6fa;
+    --text-secondary: #b4bfd2;
+    --border-soft: #2e394f;
+    --brand-primary: #f27462;
+    --brand-primary-dark: #e85d4a;
+    --brand-matcha: #48bb78;
+    --brand-gold: #f59e0b;
+    --brand-indigo: #7aa7e8;
+  }
+
+  html {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+}
+
+.font-jp {
+  font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  line-height: 1.5;
+}
+
+.surface-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-soft);
+}
+
+.surface-subtle {
+  background-color: var(--surface-subtle);
+}
+
+.text-muted {
+  color: var(--text-secondary);
+}
+
+ruby {
+  ruby-position: over;
+}
+
+rt {
+  font-size: 0.56em;
+  font-weight: 500;
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--brand-primary);
+  outline-offset: 2px;
+}
