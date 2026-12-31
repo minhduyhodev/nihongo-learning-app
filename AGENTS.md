@@ -1,0 +1,11 @@
+# NihonUp agent rules
+- Goal: Vietnamese learner, zero Japanese to JLPT N3; incremental curriculum, not a claim of complete coverage.
+- Read docs/PLAN.md and docs/STATUS.md; only work on your assigned task and owned files.
+- Anti owns frontend/**; Codex owns backend/**. Shared docs/contract changes require coordinator agreement.
+- Start from docs/mvp-plan until merged; use separate branches anti/frontend and codex/backend. Never commit or merge directly into main.
+- Finish independent ready tasks in sequence; skip blocked tasks, report dependency, avoid repeated polling. No paid credits or external production changes.
+- Implement small, testable changes; commit after each meaningful checkpoint. At finish or pause, record task, tests, commit SHA, blockers in docs/log/anti.md or docs/log/codex.md (max 5 lines per task).
+- No real credentials, private data or copyrighted textbook/audio copies. Use original or licensed sample educational content; attribute sources.
+- Frontend: cd frontend; npm ci; npm run lint; npm run test; npm run build (add scripts first).
+- Backend: cd backend; install project dependencies; pytest; ruff check . (document exact commands).
+- Never overwrite another agent's changes; no unapproved API contract changes. Open PR for review, do not merge.
