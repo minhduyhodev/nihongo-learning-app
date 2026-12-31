@@ -1,4 +1,4 @@
-# Danh sách màn hình — chờ duyệt
+# Danh sách màn hình — đã được Duy duyệt 2027-01-01
 | ID | Màn hình | Mục đích |
 |---|---|---|
 | S01 | Chào mừng | Mục tiêu, ngày thi, thời lượng |
