@@ -23,12 +23,34 @@ import type {
 
 const API_BASE = '/api/v1';
 
+let modeOverride: 'live' | 'mock' | null = null;
+let baseOriginOverride = '';
+
+export function configureApiClient(options: { mode?: 'live' | 'mock' | null; baseOrigin?: string }) {
+  if (options.mode !== undefined) {
+    modeOverride = options.mode;
+  }
+  if (options.baseOrigin !== undefined) {
+    baseOriginOverride = options.baseOrigin;
+  }
+}
+
 export function isMockMode(): boolean {
-  return import.meta.env.VITE_API_MODE !== 'live';
+  if (modeOverride !== null) {
+    return modeOverride === 'mock';
+  }
+  if (import.meta.env.VITE_API_MODE === 'mock') {
+    return true;
+  }
+  if (import.meta.env.VITE_API_MODE === 'live') {
+    return false;
+  }
+  // Default to live /api/v1 in dev/prod; use mock in isolated unit tests unless overridden
+  return import.meta.env.MODE === 'test';
 }
 
 async function httpRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await fetch(`${baseOriginOverride}${API_BASE}${path}`, {
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
@@ -40,11 +62,16 @@ async function httpRequest<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     let message = `Yêu cầu thất bại (${response.status})`;
     try {
-      const body = (await response.json()) as { detail?: string; message?: string };
-      if (body.detail) message = body.detail;
-      else if (body.message) message = body.message;
+      const body = (await response.json()) as { detail?: string | Array<{ msg?: string }>; message?: string };
+      if (typeof body.detail === 'string') {
+        message = body.detail;
+      } else if (Array.isArray(body.detail) && body.detail[0]?.msg) {
+        message = body.detail[0].msg;
+      } else if (body.message) {
+        message = body.message;
+      }
     } catch {
-      // Fallback to status text
+      // Fallback to status message
     }
     throw new ApiError(response.status, message);
   }

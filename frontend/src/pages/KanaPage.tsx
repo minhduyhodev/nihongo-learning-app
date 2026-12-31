@@ -104,15 +104,28 @@ export function KanaPage({ lessonId }: KanaPageProps) {
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Lộ trình</span>
         </button>
-        <button
-          id="btn-kana-to-quiz"
-          type="button"
-          onClick={() => navigate({ screen: 'quiz', lessonId })}
-          className="rounded-xl bg-[#E85D4A] hover:bg-[#C94635] text-white font-bold px-3.5 py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
-        >
-          <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Quiz mở khóa (≥80%)</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {lesson.sections.some((s) =>
+            ['listening', 'reading', 'speaking', 'writing'].includes(s.type),
+          ) && (
+            <button
+              type="button"
+              onClick={() => navigate({ screen: 'skills', lessonId })}
+              className="surface-card border-[#2F855A] text-[#2F855A] dark:text-[#48BB78] rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer"
+            >
+              4 Kỹ năng
+            </button>
+          )}
+          <button
+            id="btn-kana-to-quiz"
+            type="button"
+            onClick={() => navigate({ screen: 'quiz', lessonId })}
+            className="rounded-xl bg-[#E85D4A] hover:bg-[#C94635] text-white font-bold px-3.5 py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Quiz mở khóa (≥80%)</span>
+          </button>
+        </div>
       </div>
 
       <div className="surface-card rounded-3xl p-5 space-y-3">

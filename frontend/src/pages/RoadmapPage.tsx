@@ -151,22 +151,20 @@ export function RoadmapPage() {
                     <button
                       id={`open-lesson-${lesson.id}`}
                       type="button"
-                      onClick={() => openLessonFlow(lesson.id)}
+                      onClick={() => openLessonFlow(lesson.id, lesson.type)}
                       className="flex-1 min-w-[120px] rounded-xl bg-[#E85D4A] hover:bg-[#C94635] text-white font-bold py-2 px-3.5 text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <BookOpen className="w-4 h-4" aria-hidden="true" />
                       <span>Vào học</span>
                     </button>
-                    {!lesson.id.startsWith('kana-') && lesson.type === 'lesson' && (
-                      <button
-                        type="button"
-                        onClick={() => navigate({ screen: 'skills', lessonId: lesson.id })}
-                        className="rounded-xl surface-subtle hover:opacity-90 font-bold py-2 px-3.5 text-xs sm:text-sm inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <PlayCircle className="w-4 h-4" aria-hidden="true" />
-                        <span>Kỹ năng</span>
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => navigate({ screen: 'skills', lessonId: lesson.id })}
+                      className="rounded-xl surface-subtle hover:opacity-90 font-bold py-2 px-3.5 text-xs sm:text-sm inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <PlayCircle className="w-4 h-4" aria-hidden="true" />
+                      <span>Kỹ năng</span>
+                    </button>
                     <button
                       id={`open-quiz-${lesson.id}`}
                       type="button"

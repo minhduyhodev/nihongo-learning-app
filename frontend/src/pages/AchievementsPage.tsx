@@ -20,7 +20,7 @@ const JAPAN_STOPS: JapanStop[] = [
 ];
 
 export function AchievementsPage() {
-  const { progress, navigate } = useApp();
+  const { progress, totalInitialLessons, navigate } = useApp();
   const completedCount = progress?.completedLessonIds.length ?? 0;
 
   return (
@@ -47,7 +47,7 @@ export function AchievementsPage() {
         <Mascot
           mood="cheer"
           size="sm"
-          message={`Bạn đang giữ chuỗi ${progress?.streakDays ?? 1} ngày và đã hoàn thành ${completedCount}/9 mốc bản đầu. Cứ học từng phiên 15 phút là tiến bộ rõ rệt!`}
+          message={`Bạn đang giữ chuỗi ${progress?.streakDays ?? 1} ngày và đã hoàn thành ${completedCount}/${totalInitialLessons} mốc bản đầu. Cứ học từng phiên 15 phút là tiến bộ rõ rệt!`}
         />
 
         <div className="grid grid-cols-3 gap-2.5">
@@ -73,7 +73,7 @@ export function AchievementsPage() {
       <div className="surface-card rounded-3xl p-5 space-y-3">
         <div className="flex items-center gap-2 font-bold text-base">
           <MapPin className="w-5 h-5 text-[#E85D4A]" aria-hidden="true" />
-          <span>Bản đồ hành trình Nhật Bản ({completedCount}/9 chặng)</span>
+          <span>Bản đồ hành trình Nhật Bản ({completedCount}/{totalInitialLessons} chặng)</span>
         </div>
 
         <div className="rounded-2xl bg-sky-50 dark:bg-slate-900/80 border border-[var(--border-soft)] p-3 overflow-hidden">

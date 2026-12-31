@@ -151,26 +151,45 @@ export function LessonPage({ lessonId }: LessonPageProps) {
         </div>
 
         {/* Section tabs */}
-        <div role="tablist" aria-label="Nội dung bài học" className="flex flex-wrap gap-2 pt-1">
-          {coreSections.map((sec) => {
-            const active = currentSection?.id === sec.id;
-            return (
-              <button
-                key={sec.id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => setActiveTab(sec.type)}
-                className={`rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold cursor-pointer ${
-                  active ? 'bg-[#E85D4A] text-white' : 'surface-subtle'
-                }`}
-              >
-                {TAB_LABELS[sec.type] ?? sec.title} ({sec.items.length})
-              </button>
-            );
-          })}
-        </div>
+        {coreSections.length > 0 && (
+          <div role="tablist" aria-label="Nội dung bài học" className="flex flex-wrap gap-2 pt-1">
+            {coreSections.map((sec) => {
+              const active = currentSection?.id === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(sec.type)}
+                  className={`rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold cursor-pointer ${
+                    active ? 'bg-[#E85D4A] text-white' : 'surface-subtle'
+                  }`}
+                >
+                  {TAB_LABELS[sec.type] ?? sec.title} ({sec.items.length})
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
+
+      {coreSections.length === 0 && hasSkills && (
+        <div className="surface-card rounded-3xl p-5 space-y-3">
+          <h2 className="text-base font-bold m-0">Bài ôn tổng hợp 4 kỹ năng</h2>
+          <p className="text-sm text-muted m-0">
+            Bài này tổng hợp trực tiếp phần Đọc hiểu, Nghe hiểu, Nói đuổi và Viết từ các bài trước. Hãy vào phần luyện 4 kỹ năng rồi làm Quiz tổng hợp!
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate({ screen: 'skills', lessonId })}
+            className="rounded-xl bg-[#2F855A] text-white font-bold px-4 py-2.5 text-sm inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <PlayCircle className="w-4 h-4" aria-hidden="true" />
+            <span>Mở bài ôn 4 kỹ năng</span>
+          </button>
+        </div>
+      )}
 
       {/* Section body */}
       {currentSection && (

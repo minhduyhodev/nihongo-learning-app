@@ -22,7 +22,7 @@ const TYPE_META = {
 };
 
 export function TodayPage() {
-  const { session, setSession, progress, todayDate, navigate, openLessonFlow } = useApp();
+  const { session, setSession, progress, totalInitialLessons, todayDate, navigate, openLessonFlow } = useApp();
   const [today, setToday] = useState<TodayResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [recalcOpen, setRecalcOpen] = useState(false);
@@ -69,7 +69,13 @@ export function TodayPage() {
   function handleOpenItem(item: TodayPlanItem) {
     if (item.status === 'locked') return;
     if (item.type === 'review') {
-      navigate({ screen: 'review', subTab: 'flashcard' });
+      if (item.title.includes('lỗi sai')) {
+        navigate({ screen: 'review', subTab: 'errors' });
+      } else if (item.title.includes('Ôn thẻ') || item.title.includes('Flashcard')) {
+        navigate({ screen: 'review', subTab: 'flashcard' });
+      } else {
+        openLessonFlow(item.lessonId, 'review');
+      }
     } else if (item.type === 'quiz') {
       navigate({ screen: 'quiz', lessonId: item.lessonId });
     } else {
@@ -123,7 +129,7 @@ export function TodayPage() {
           <div className="surface-subtle rounded-2xl p-3">
             <div className="text-xs text-muted">Bài đã đạt</div>
             <div className="text-lg font-extrabold mt-0.5">
-              {progress?.completedLessonIds.length ?? 0}/9
+              {progress?.completedLessonIds.length ?? 0}/{totalInitialLessons}
             </div>
           </div>
           <div className="surface-subtle rounded-2xl p-3">

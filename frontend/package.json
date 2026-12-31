@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:integration": "node scripts/e2e-integration.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
