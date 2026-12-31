@@ -1,5 +1,6 @@
 # NihonUp agent rules
-- Goal: Vietnamese learner, zero Japanese to JLPT N3; incremental curriculum, not a claim of complete coverage.
+- Goal: Vietnamese learner, zero Japanese to JLPT N3; full requirements in docs/MVP.md, initial scope: complete introductory kana + 5 N5 lessons.
+- DESIGN GATE: read docs/design/SCREENS.md and docs/STATUS.md; do not implement until Duy explicitly approves the screen list and status is updated. Old task prompts are superseded.
 - Read docs/PLAN.md and docs/STATUS.md; only work on your assigned task and owned files.
 - Anti owns frontend/**; Codex owns backend/**. Shared docs/contract changes require coordinator agreement.
 - Start from develop; use separate branches anti/frontend and codex/backend. NEVER commit, push, open PR targeting, or merge into main. All integration PRs target develop.
