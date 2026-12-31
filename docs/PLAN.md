@@ -18,7 +18,9 @@ Backend validates IDs, scores server-side, uses anonymous session; 404 for unkno
 - T03 Codex: lesson catalog, starter/N5/N4/N3 sample content, quiz/progress API; validate Japanese and source provenance.
 - T04 Anti: lesson, flashcards, grammar/kanji, listening, quiz and progress screens using mock fixtures; accessibility.
 - T05 Codex: server scoring, review queue, session and tests; backend API docs.
-- T06 Anti + Codex sequential: once independent PRs reviewed/merged by owner, integrate frontend against real API, run end-to-end test.
+- T06 Anti + Codex sequential: once Anti reviews, tests and merges independent PRs into develop, integrate frontend against real API, run end-to-end test.
 - T07 Codex review: security, content review, responsive + build/test checks, report remaining coverage. Expand curriculum only after sample flows pass.
+## Git integration
+Both agents start from develop and use separate feature branches. Anti alone merges passing PRs into develop; do not target or merge main. Rebase/refresh from develop before integration. No force-push or broad conflict resolution.
 ## Acceptance
 Build/lint/test pass; Vietnamese UI works on desktop/mobile, starter lessons playable, quiz scoring and progress persist across reload, empty/error states, no private secrets or copied materials, PR with test evidence and limits.
