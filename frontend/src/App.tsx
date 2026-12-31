@@ -1,28 +1,20 @@
-import { AppProvider, useApp } from './context/AppContext';
 import { Layout } from './components/Layout';
+import { AppProvider, useApp } from './context/AppContext';
+import { AchievementsPage } from './pages/AchievementsPage';
+import { ExamPage } from './pages/ExamPage';
+import { KanaPage } from './pages/KanaPage';
+import { LessonPage } from './pages/LessonPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { PlacementPage } from './pages/PlacementPage';
-import { TodayPage } from './pages/TodayPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { QuizPage } from './pages/QuizPage';
+import { ReviewHubPage } from './pages/ReviewHubPage';
 import { RoadmapPage } from './pages/RoadmapPage';
-
-function ScreenPlaceholder({ title, onBack }: { title: string; onBack: () => void }) {
-  return (
-    <section className="surface-card rounded-3xl p-6 space-y-3">
-      <h1 className="text-xl font-extrabold">{title}</h1>
-      <p className="text-sm text-muted">Màn hình này sẽ được hoàn thiện trong chặng T04.</p>
-      <button
-        type="button"
-        onClick={onBack}
-        className="rounded-xl bg-[#E85D4A] text-white font-bold px-4 py-2 text-sm cursor-pointer"
-      >
-        Quay về Hôm nay
-      </button>
-    </section>
-  );
-}
+import { SkillsPage } from './pages/SkillsPage';
+import { TodayPage } from './pages/TodayPage';
 
 function RouterView() {
-  const { route, navigate } = useApp();
+  const { route } = useApp();
 
   switch (route.screen) {
     case 'onboarding':
@@ -33,13 +25,22 @@ function RouterView() {
       return <TodayPage />;
     case 'roadmap':
       return <RoadmapPage />;
-    default:
-      return (
-        <ScreenPlaceholder
-          title={`Màn hình: ${route.screen}`}
-          onBack={() => navigate({ screen: 'today' })}
-        />
-      );
+    case 'kana':
+      return <KanaPage lessonId={route.lessonId} />;
+    case 'lesson':
+      return <LessonPage lessonId={route.lessonId} />;
+    case 'skills':
+      return <SkillsPage lessonId={route.lessonId} />;
+    case 'quiz':
+      return <QuizPage lessonId={route.lessonId} />;
+    case 'review':
+      return <ReviewHubPage subTab={route.subTab} />;
+    case 'exam':
+      return <ExamPage />;
+    case 'achievements':
+      return <AchievementsPage />;
+    case 'profile':
+      return <ProfilePage />;
   }
 }
 
