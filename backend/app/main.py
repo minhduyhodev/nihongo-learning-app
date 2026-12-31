@@ -1,5 +1,6 @@
 from fastapi import APIRouter, FastAPI, Request, Response
 
+from . import plan, study
 from .db import COOKIE, Current, Database, find_learner, new_learner
 from .learning import PLACEMENT, grade
 from .schemas import Placement, Preferences, Profile, Quiz, Submission
@@ -56,4 +57,6 @@ def recommend(data: Submission, learner: Current) -> Placement:
     )
 
 
+api.include_router(study.router)
+api.include_router(plan.router)
 app.include_router(api)

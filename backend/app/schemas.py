@@ -1,6 +1,7 @@
 """API v1 wire types and the server-only curriculum schema."""
 
 from datetime import date as Date
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
@@ -173,3 +174,47 @@ class Lesson(Detail):
     questions: list[KeyedQuestion] = Field(min_length=1)
     teacherReviewed: bool = False
     source: str
+
+
+class Progress(Model):
+    completedLessonIds: list[str]
+    attemptCount: int
+    dueReviewCount: int
+    streakDays: int
+    badges: list[str]
+
+
+class DueCard(Word):
+    id: str
+    lessonId: str
+    dueAt: datetime
+
+
+class Due(Model):
+    items: list[DueCard]
+
+
+class Rating(Model):
+    id: Identifier
+    rating: Literal["again", "hard", "good", "easy"]
+
+
+class Scheduled(Model):
+    id: str
+    nextDueAt: datetime
+
+
+class Mistake(Model):
+    questionId: str
+    lessonId: str
+    prompt: str
+    explanationVi: str
+    wrongCount: int
+
+
+class Errors(Model):
+    items: list[Mistake]
+
+
+class Dictionary(Model):
+    items: list[Word]
