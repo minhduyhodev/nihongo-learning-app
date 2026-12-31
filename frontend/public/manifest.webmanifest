@@ -1,0 +1,24 @@
+{
+  "name": "NihonUp — Học tiếng Nhật cho người Việt",
+  "short_name": "NihonUp",
+  "description": "Học tiếng Nhật từ số 0: nhập môn Kana, 5 bài N5, flashcard SRS và luyện kỹ năng theo phiên 15 phút.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFBF5",
+  "theme_color": "#E85D4A",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
