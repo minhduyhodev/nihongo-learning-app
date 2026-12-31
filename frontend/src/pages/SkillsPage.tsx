@@ -368,7 +368,7 @@ export function SkillsPage({ lessonId }: SkillsPageProps) {
                     </ul>
                   ) : (
                     <p className="text-xs text-muted m-0">
-                      Từ này là trợ từ hoặc chưa có trong danh mục từ vựng đã mở khóa.
+                      Chưa có mục từ đã được giáo viên duyệt khớp với từ này (hoặc từ là trợ từ). Bạn có thể xem bản dịch đoạn đọc bên dưới.
                     </p>
                   )}
                 </div>

@@ -77,7 +77,7 @@ const SECTION_LABELS: Record<ExamSection, string> = {
 };
 
 export function ExamPage() {
-  const { progress, navigate } = useApp();
+  const { progress, totalInitialLessons, navigate } = useApp();
   const [selectedSection, setSelectedSection] = useState<ExamSection | 'all'>('all');
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -268,7 +268,7 @@ export function ExamPage() {
           <div className="surface-subtle rounded-2xl p-3">
             <div className="text-xs text-muted">Bài bản đầu hoàn thành</div>
             <div className="font-extrabold text-lg mt-0.5">
-              {progress?.completedLessonIds.length ?? 0}/9
+              {progress?.completedLessonIds.length ?? 0}/{totalInitialLessons}
             </div>
           </div>
           <div className="surface-subtle rounded-2xl p-3">

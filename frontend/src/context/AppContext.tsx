@@ -8,8 +8,8 @@ import {
   type ReactNode,
 } from 'react';
 import { getStoredSession } from '../mocks/mockApi';
-import { api } from '../services/api';
-import type { ProgressResponse, SessionResponse } from '../types/api';
+import { api, ApiError, isMockMode } from '../services/api';
+import type { LessonSummary, LessonType, ProgressResponse, SessionResponse } from '../types/api';
 
 export type ReviewSubTab = 'flashcard' | 'errors' | 'games';
 
@@ -33,10 +33,12 @@ interface AppContextValue {
   session: SessionResponse | null;
   setSession: (session: SessionResponse | null) => void;
   progress: ProgressResponse | null;
+  lessonsIndex: LessonSummary[];
+  totalInitialLessons: number;
   refreshProgress: () => Promise<void>;
   route: AppRoute;
   navigate: (next: AppRoute) => void;
-  openLessonFlow: (lessonId: string) => void;
+  openLessonFlow: (lessonId: string, lessonType?: LessonType) => void;
   activeTab: PrimaryTab;
   furigana: boolean;
   toggleFurigana: () => void;
@@ -46,6 +48,7 @@ interface AppContextValue {
 }
 
 const PREFS_KEY = 'nihonup_prefs_v1';
+const LIVE_SESSION_KEY = 'nihonup_session_meta_v1';
 
 interface StoredPrefs {
   furigana: boolean;
@@ -69,6 +72,31 @@ function readPrefs(): StoredPrefs {
   }
 }
 
+function readCachedSessionMeta(): SessionResponse | null {
+  if (isMockMode()) return getStoredSession();
+  if (typeof window === 'undefined' || !window.localStorage) return null;
+  try {
+    const raw = window.localStorage.getItem(LIVE_SESSION_KEY);
+    return raw ? (JSON.parse(raw) as SessionResponse) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveCachedSessionMeta(session: SessionResponse | null) {
+  if (isMockMode()) return;
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    if (session) {
+      window.localStorage.setItem(LIVE_SESSION_KEY, JSON.stringify(session));
+    } else {
+      window.localStorage.removeItem(LIVE_SESSION_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 function getTodayIsoVietnam(): string {
   try {
     return new Intl.DateTimeFormat('en-CA', {
@@ -85,11 +113,12 @@ function getTodayIsoVietnam(): string {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const initialSession = getStoredSession();
+  const initialSession = readCachedSessionMeta();
   const initialPrefs = readPrefs();
 
-  const [session, setSession] = useState<SessionResponse | null>(initialSession);
+  const [session, setSessionState] = useState<SessionResponse | null>(initialSession);
   const [progress, setProgress] = useState<ProgressResponse | null>(null);
+  const [lessonsIndex, setLessonsIndex] = useState<LessonSummary[]>([]);
   const [route, setRoute] = useState<AppRoute>(() =>
     initialSession ? { screen: 'today' } : { screen: 'onboarding' },
   );
@@ -97,6 +126,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [darkMode, setDarkMode] = useState<boolean>(initialPrefs.darkMode);
 
   const todayDate = useMemo(() => getTodayIsoVietnam(), []);
+
+  const setSession = useCallback((next: SessionResponse | null) => {
+    setSessionState(next);
+    saveCachedSessionMeta(next);
+  }, []);
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -113,16 +147,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const refreshProgress = useCallback(async () => {
     try {
-      const data = await api.getProgress();
-      setProgress(data);
-    } catch {
-      // Keep previous progress if request fails
+      const [progData, lessonsData] = await Promise.all([api.getProgress(), api.getLessons()]);
+      setProgress(progData);
+      setLessonsIndex(lessonsData.items);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        setSession(null);
+        setProgress(null);
+        setRoute({ screen: 'onboarding' });
+      }
     }
-  }, []);
+  }, [setSession]);
 
+  // Verify live cookie session on mount or refresh progress when session exists
   useEffect(() => {
     if (session) {
       void refreshProgress();
+    } else if (!isMockMode()) {
+      // Check if browser already holds an active HttpOnly cookie session
+      api
+        .getProgress()
+        .then(async (prog) => {
+          setProgress(prog);
+          const lessonsData = await api.getLessons();
+          setLessonsIndex(lessonsData.items);
+          setRoute((curr) => (curr.screen === 'onboarding' ? { screen: 'today' } : curr));
+        })
+        .catch(() => {
+          // Expected 401 when no cookie yet; stay on onboarding
+        });
     }
   }, [session, refreshProgress]);
 
@@ -134,18 +187,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const openLessonFlow = useCallback(
-    (lessonId: string) => {
-      if (lessonId.startsWith('kana-')) {
+    (lessonId: string, lessonType?: LessonType) => {
+      const matched = lessonsIndex.find((l) => l.id === lessonId);
+      const resolvedType = lessonType ?? matched?.type;
+      const isKana =
+        resolvedType === 'kana' ||
+        lessonId.startsWith('kana-') ||
+        ['hiragana', 'katakana', 'dakuten', 'yoon', 'sokuon', 'choon'].includes(lessonId);
+
+      if (isKana) {
         navigate({ screen: 'kana', lessonId });
       } else {
         navigate({ screen: 'lesson', lessonId });
       }
     },
-    [navigate],
+    [lessonsIndex, navigate],
   );
 
   const toggleFurigana = useCallback(() => setFurigana((prev) => !prev), []);
   const toggleDarkMode = useCallback(() => setDarkMode((prev) => !prev), []);
+
+  const totalInitialLessons = useMemo(() => {
+    const initial = lessonsIndex.filter((l) => l.level === 'starter' || l.level === 'N5');
+    return initial.length > 0 ? initial.length : 12;
+  }, [lessonsIndex]);
 
   const activeTab: PrimaryTab = useMemo(() => {
     switch (route.screen) {
@@ -174,6 +239,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       session,
       setSession,
       progress,
+      lessonsIndex,
+      totalInitialLessons,
       refreshProgress,
       route,
       navigate,
@@ -187,7 +254,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       session,
+      setSession,
       progress,
+      lessonsIndex,
+      totalInitialLessons,
       refreshProgress,
       route,
       navigate,

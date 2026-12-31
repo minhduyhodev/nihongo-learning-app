@@ -136,7 +136,7 @@ export function PlacementPage() {
         <button
           id="btn-submit-placement"
           type="submit"
-          disabled={submitting || answeredCount === 0}
+          disabled={submitting || answeredCount < questions.length}
           className="w-full rounded-2xl bg-[#E85D4A] hover:bg-[#C94635] disabled:opacity-50 text-white font-bold py-3.5 px-6 flex items-center justify-center gap-2 cursor-pointer"
         >
           <span>{submitting ? 'Đang chấm điểm...' : `Xem gợi ý lộ trình (${answeredCount}/${questions.length})`}</span>
