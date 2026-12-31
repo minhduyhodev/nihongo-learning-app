@@ -1,7 +1,8 @@
 """Original Vietnamese mini-lessons. Each dialogue turn has its own reading."""
 
+from ..learning import SOURCE
 from ..schemas import Lesson
-from .common import SOURCE, quiz, section, skills
+from .common import quiz, section, skills
 
 
 def lesson(

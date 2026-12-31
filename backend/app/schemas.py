@@ -4,14 +4,33 @@ from datetime import date as Date
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 Level = Literal["starter", "N5", "N4", "N3"]
 Minutes = Annotated[int, Field(strict=True, ge=30, le=60)]
 Identifier = Annotated[
-    str, StringConstraints(min_length=1, max_length=128, pattern=r"^\S+$")
+    str, StringConstraints(min_length=1, max_length=128, pattern=r"^[^\s\x00]+$")
 ]
-IsoDate = Annotated[Date, Field(ge=Date(1900, 1, 1), le=Date(9999, 12, 31))]
+
+
+def parse_date(value: object) -> Date:
+    if isinstance(value, Date) and not isinstance(value, datetime):
+        return value
+    if isinstance(value, str) and len(value) == 10:
+        parsed = Date.fromisoformat(value)
+        if parsed.isoformat() == value:
+            return parsed
+    raise ValueError("Dùng ngày dạng YYYY-MM-DD.")
+
+
+IsoDate = Annotated[Date, BeforeValidator(parse_date)]
 
 
 class Model(BaseModel):
@@ -60,9 +79,26 @@ class Question(Model):
     options: list[Option] = Field(min_length=2)
 
 
-class KeyedQuestion(Question):
+class Provenance(Model):
+    source: str
+    teacherReviewed: bool = False
+
+
+class KeyedQuestion(Question, Provenance):
     correctId: Identifier
     explanationVi: str
+
+    @model_validator(mode="after")
+    def validate_choices(self):
+        ids = {o.id for o in self.options}
+        labels = {o.text.strip() for o in self.options}
+        if (
+            len(ids) != len(self.options)
+            or len(labels) != len(self.options)
+            or self.correctId not in ids
+        ):
+            raise ValueError("Choices must be distinct and include the keyed answer")
+        return self
 
 
 class Quiz(Model):
@@ -168,12 +204,10 @@ class Detail(Overview):
     sections: list[Section] = Field(min_length=1)
 
 
-class Lesson(Detail):
+class Lesson(Detail, Provenance):
     type: Literal["kana", "lesson", "review"]
     description: str
     questions: list[KeyedQuestion] = Field(min_length=1)
-    teacherReviewed: bool = False
-    source: str
 
 
 class Progress(Model):

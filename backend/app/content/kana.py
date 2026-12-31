@@ -1,7 +1,8 @@
 """Modern basic kana, voiced rows, glides and mora length."""
 
+from ..learning import SOURCE
 from ..schemas import Lesson
-from .common import SOURCE, quiz, section, skills
+from .common import quiz, section, skills
 
 BASIC = [
     ("あいうえお", "a i u e o"),

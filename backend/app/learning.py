@@ -2,12 +2,15 @@ from fastapi import HTTPException
 
 from .schemas import Answer, KeyedQuestion, Lesson, Option, Result, Score
 
+SOURCE = "NihonUp · nội dung tự soạn"
+
 
 def question(
     key: str, prompt: str, choices: list[str], correct: int, explanation: str
 ) -> KeyedQuestion:
     return KeyedQuestion(
         id=key,
+        source=SOURCE,
         prompt=prompt,
         options=[Option(id=str(i), text=text) for i, text in enumerate(choices)],
         correctId=str(correct),

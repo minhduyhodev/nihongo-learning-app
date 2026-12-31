@@ -1,7 +1,6 @@
 from ..learning import question
 from ..schemas import KeyedQuestion, Material, Section
 
-SOURCE = "NihonUp · nội dung tự soạn · bản thử nghiệm"
 TITLES = {
     "kana": "Nhận diện và phát âm",
     "vocab": "Từ vựng",

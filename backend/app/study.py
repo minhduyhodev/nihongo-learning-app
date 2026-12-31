@@ -1,5 +1,6 @@
 from collections import Counter
 from datetime import UTC, date, datetime, timedelta
+from itertools import zip_longest
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
@@ -154,7 +155,7 @@ def submit(data: AttemptInput, db: Database, learner: Current, clock: Clock) -> 
 
 def due_cards(db: Session, learner_id: str, clock: datetime) -> list[Card]:
     query = select(Card).where(
-        Card.learner_id == learner_id, Card.due_epoch <= clock.timestamp()
+        Card.learner_id == learner_id, Card.due_epoch <= int(clock.timestamp())
     )
     return list(db.scalars(query.order_by(Card.due_epoch, Card.item_id)))
 
@@ -162,7 +163,12 @@ def due_cards(db: Session, learner_id: str, clock: datetime) -> list[Card]:
 @router.get("/review/due")
 def review(db: Database, learner: Current, clock: Clock) -> Due:
     items = []
+    # Alternate lessons while keeping the oldest card first in each group.
+    groups: dict[str, list[Card]] = {}
     for card in due_cards(db, learner.id, clock):
+        groups.setdefault(card.lesson_id, []).append(card)
+    rounds = zip_longest(*groups.values())
+    for card in (card for group in rounds for card in group if card is not None):
         word = CARDS[card.item_id]
         items.append(
             DueCard(
