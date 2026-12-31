@@ -9,4 +9,4 @@
 | T06 integrate | sequential | T04,T05 reviewed | BLOCKED |
 | T07 independent review | Codex | T06 | TODO |
 
-Each agent continues its own ready tasks; logs progress separately. Coordinator/owner updates this table after PR review. No main merge without owner approval.
+Each agent continues its own ready tasks; logs progress separately. Anti updates this table on develop after PR review and verified merge; agents never target or merge main.
