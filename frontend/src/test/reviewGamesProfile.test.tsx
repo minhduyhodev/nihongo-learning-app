@@ -53,7 +53,7 @@ describe('T04 Review, Games, Exam, Achievements & Profile flows (S09–S14)', ()
       expect(screen.getByRole('heading', { name: /Cá nhân & Cài đặt/i })).toBeInTheDocument();
     });
 
-    const darkSwitch = screen.getByRole('switch', { name: /Đang tắt/i });
+    const darkSwitch = screen.getByRole('switch', { name: /Chế độ tối \(Dark mode\)/i });
     await user.click(darkSwitch);
     expect(document.documentElement.classList.contains('dark')).toBe(true);
 

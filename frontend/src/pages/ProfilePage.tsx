@@ -72,8 +72,10 @@ export function ProfilePage() {
           <div className="flex items-start gap-2.5">
             <Type className="w-5 h-5 text-[#E85D4A] mt-0.5" aria-hidden="true" />
             <div>
-              <div className="font-bold text-sm">Hiển thị phiên âm Furigana</div>
-              <div className="text-xs text-muted">
+              <div id="label-switch-furigana" className="font-bold text-sm">
+                Hiển thị phiên âm Furigana
+              </div>
+              <div id="desc-switch-furigana" className="text-xs text-muted">
                 Hiện chữ Hiragana nhỏ phía trên chữ Kanji trong toàn bộ bài học & flashcard.
               </div>
             </div>
@@ -83,12 +85,14 @@ export function ProfilePage() {
             type="button"
             role="switch"
             aria-checked={furigana}
+            aria-labelledby="label-switch-furigana"
+            aria-describedby="desc-switch-furigana"
             onClick={toggleFurigana}
             className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer transition ${
               furigana ? 'bg-[#2F855A] text-white' : 'surface-subtle text-muted'
             }`}
           >
-            {furigana ? 'Đang bật' : 'Đang tắt'}
+            <span aria-hidden="true">{furigana ? 'Đang bật' : 'Đang tắt'}</span>
           </button>
         </div>
 
@@ -100,8 +104,10 @@ export function ProfilePage() {
               <Sun className="w-5 h-5 text-[#D97706] mt-0.5" aria-hidden="true" />
             )}
             <div>
-              <div className="font-bold text-sm">Chế độ tối (Dark mode)</div>
-              <div className="text-xs text-muted">
+              <div id="label-switch-darkmode" className="font-bold text-sm">
+                Chế độ tối (Dark mode)
+              </div>
+              <div id="desc-switch-darkmode" className="text-xs text-muted">
                 Dịu mắt khi học buổi tối 30–60 phút sau giờ học/làm.
               </div>
             </div>
@@ -111,12 +117,14 @@ export function ProfilePage() {
             type="button"
             role="switch"
             aria-checked={darkMode}
+            aria-labelledby="label-switch-darkmode"
+            aria-describedby="desc-switch-darkmode"
             onClick={toggleDarkMode}
             className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer transition ${
               darkMode ? 'bg-[#E85D4A] text-white' : 'surface-subtle text-muted'
             }`}
           >
-            {darkMode ? 'Đang bật' : 'Đang tắt'}
+            <span aria-hidden="true">{darkMode ? 'Đang bật' : 'Đang tắt'}</span>
           </button>
         </div>
       </div>

@@ -17,3 +17,10 @@
 - Checks: Frontend `lint/test/build` PASS (8/8); Backend `pytest` (32/32) + `ruff check .` PASS; Live E2E (`vite preview :4173` -> FastAPI `:8100` isolated SQLite) PASS across all API v1 endpoints + PWA manifest.
 - Notes: Content remains provisional awaiting teacher review (`backend/CONTENT_REVIEW.md`); dictionary stays empty until words are approved; `main` untouched; ready for Codex T07 review on `develop`.
 - Blockers: None.
+
+## T07-fix — P1 MediaRecorder cleanup, P2 SW offline shell, P3 Profile switches
+- Scope: `SkillsPage.tsx` (stop recorder & all tracks on consent revoke/tab switch/pagehide/unmount & pending `getUserMedia`); `main.tsx` + `public/sw.js` + `pwa.ts` (SW offline reload for shell/assets, zero `/api/*` caching); `ProfilePage.tsx` (`aria-labelledby` + `aria-describedby` for both switches).
+- Checks: `npm ci && npm run lint && npm run test && npm run build` PASS (5 files, 13/13 tests); live E2E PASS; real browser mobile (390×844) + offline reload PASS (shell/assets cached, `/api/v1/progress` bypassed).
+- Branch: `anti/fix-t07` (PR targeting `develop`, awaiting Codex review before merge).
+- Blockers: None.
+

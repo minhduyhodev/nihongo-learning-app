@@ -44,20 +44,105 @@ export function SkillsPage({ lessonId }: SkillsPageProps) {
 
   // Speaking consent + local-only MediaRecorder state
   const [micConsent, setMicConsent] = useState(false);
+  const [requestingMic, setRequestingMic] = useState(false);
   const [recording, setRecording] = useState(false);
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
   const [recordingStatus, setRecordingStatus] = useState<string | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const recordedUrlRef = useRef<string | null>(null);
+  const micRequestIdRef = useRef(0);
+  const discardOnStopRef = useRef(false);
+  const isMountedRef = useRef(true);
+  const micConsentRef = useRef(micConsent);
+  const activeSkillRef = useRef<SkillTab>(activeSkill);
 
   // Writing dictation state
   const [writingInput, setWritingInput] = useState('');
   const [writingChecked, setWritingChecked] = useState<'correct' | 'wrong' | null>(null);
 
   useEffect(() => {
+    micConsentRef.current = micConsent;
+  }, [micConsent]);
+
+  useEffect(() => {
+    activeSkillRef.current = activeSkill;
+  }, [activeSkill]);
+
+  function stopStreamTracks(stream: MediaStream | null) {
+    if (!stream) return;
+    stream.getTracks().forEach((track) => {
+      try {
+        track.stop();
+      } catch {
+        // Ignore already-stopped track errors
+      }
+    });
+  }
+
+  function stopAndReleaseMic(options: { discard?: boolean; statusMessage?: string } = {}) {
+    const { discard = false, statusMessage } = options;
+    // Invalidate any pending getUserMedia() promise so resolved streams are immediately stopped
+    micRequestIdRef.current += 1;
+    discardOnStopRef.current = discard;
+
+    const recorder = mediaRecorderRef.current;
+    mediaRecorderRef.current = null;
+    if (recorder && recorder.state !== 'inactive') {
+      try {
+        recorder.stop();
+      } catch {
+        // Ignore recorder stop errors if already inactive
+      }
+    }
+
+    const stream = mediaStreamRef.current;
+    mediaStreamRef.current = null;
+    stopStreamTracks(stream);
+
+    if (isMountedRef.current) {
+      setRequestingMic(false);
+      setRecording(false);
+      if (statusMessage !== undefined) {
+        setRecordingStatus(statusMessage);
+      }
+    }
+  }
+
+  // Stop recording & release tracks on unmount or browser pagehide
+  useEffect(() => {
+    isMountedRef.current = true;
+    const handlePageHide = () => {
+      stopAndReleaseMic({ discard: true });
+    };
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      isMountedRef.current = false;
+      window.removeEventListener('pagehide', handlePageHide);
+      stopAndReleaseMic({ discard: true });
+      stopJapaneseSpeech();
+      if (recordedUrlRef.current) {
+        URL.revokeObjectURL(recordedUrlRef.current);
+        recordedUrlRef.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Release mic if learner leaves the Speaking tab
+  useEffect(() => {
+    if (activeSkill !== 'speaking' && (recording || requestingMic || mediaStreamRef.current)) {
+      stopAndReleaseMic({ discard: true, statusMessage: 'Đã dừng ghi âm khi chuyển sang kỹ năng khác.' });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSkill]);
+
+  useEffect(() => {
     let active = true;
     setLoading(true);
     setError(null);
+    stopAndReleaseMic({ discard: true });
     api
       .getLessonDetail(lessonId)
       .then((data) => {
@@ -73,9 +158,7 @@ export function SkillsPage({ lessonId }: SkillsPageProps) {
     return () => {
       active = false;
       stopJapaneseSpeech();
-      if (recordedUrl) {
-        URL.revokeObjectURL(recordedUrl);
-      }
+      stopAndReleaseMic({ discard: true });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lessonId]);
@@ -98,9 +181,26 @@ export function SkillsPage({ lessonId }: SkillsPageProps) {
     }
   }
 
+  function handleConsentChange(checked: boolean) {
+    micConsentRef.current = checked;
+    setMicConsent(checked);
+    if (!checked) {
+      const wasActive = recording || requestingMic || Boolean(mediaStreamRef.current) || Boolean(mediaRecorderRef.current);
+      stopAndReleaseMic({
+        discard: true,
+        statusMessage: wasActive
+          ? 'Đã thu hồi đồng ý: micro đã tắt và hủy phiên ghi âm hiện tại.'
+          : undefined,
+      });
+    }
+  }
+
   async function startLocalRecording() {
-    if (!micConsent) {
+    if (!micConsentRef.current) {
       setRecordingStatus('Vui lòng tick xác nhận đồng ý bật micro cục bộ trước khi ghi âm.');
+      return;
+    }
+    if (requestingMic || recording) {
       return;
     }
     if (
@@ -113,35 +213,77 @@ export function SkillsPage({ lessonId }: SkillsPageProps) {
       );
       return;
     }
+
+    const reqId = ++micRequestIdRef.current;
+    discardOnStopRef.current = false;
+    setRequestingMic(true);
+    setRecordingStatus('Đang xin quyền micro cục bộ...');
+
+    let stream: MediaStream | null = null;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      // Abort and release tracks immediately if consent was revoked, tab changed, or component unmounted while awaiting
+      if (
+        !isMountedRef.current ||
+        !micConsentRef.current ||
+        activeSkillRef.current !== 'speaking' ||
+        micRequestIdRef.current !== reqId
+      ) {
+        stopStreamTracks(stream);
+        return;
+      }
+
+      mediaStreamRef.current = stream;
       const recorder = new MediaRecorder(stream);
       chunksRef.current = [];
       recorder.ondataavailable = (ev) => {
         if (ev.data.size > 0) chunksRef.current.push(ev.data);
       };
       recorder.onstop = () => {
+        stopStreamTracks(stream);
+        if (mediaStreamRef.current === stream) {
+          mediaStreamRef.current = null;
+        }
+        if (mediaRecorderRef.current === recorder) {
+          mediaRecorderRef.current = null;
+        }
+        if (!isMountedRef.current || discardOnStopRef.current) {
+          chunksRef.current = [];
+          return;
+        }
         const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
-        if (recordedUrl) URL.revokeObjectURL(recordedUrl);
+        if (recordedUrlRef.current) {
+          URL.revokeObjectURL(recordedUrlRef.current);
+        }
         const url = URL.createObjectURL(blob);
+        recordedUrlRef.current = url;
         setRecordedUrl(url);
-        stream.getTracks().forEach((t) => t.stop());
       };
       mediaRecorderRef.current = recorder;
       recorder.start();
+      setRequestingMic(false);
       setRecording(true);
       setRecordingStatus('Đang ghi âm cục bộ trên thiết bị... Nhấn "Dừng ghi" khi nói xong.');
     } catch {
-      setRecordingStatus('Không thể truy cập micro. Hãy kiểm tra quyền micro của trình duyệt.');
+      stopStreamTracks(stream);
+      if (mediaStreamRef.current === stream) {
+        mediaStreamRef.current = null;
+      }
+      mediaRecorderRef.current = null;
+      if (isMountedRef.current && micRequestIdRef.current === reqId) {
+        setRequestingMic(false);
+        setRecording(false);
+        setRecordingStatus('Không thể truy cập micro. Hãy kiểm tra quyền micro của trình duyệt.');
+      }
     }
   }
 
   function stopLocalRecording() {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      mediaRecorderRef.current.stop();
-    }
-    setRecording(false);
-    setRecordingStatus('Đã lưu bản ghi tạm trên thiết bị để bạn nghe lại và tự so sánh với giọng mẫu.');
+    stopAndReleaseMic({
+      discard: false,
+      statusMessage: 'Đã lưu bản ghi tạm trên thiết bị để bạn nghe lại và tự so sánh với giọng mẫu.',
+    });
   }
 
   function handleCheckWriting(e: React.FormEvent) {
@@ -419,7 +561,7 @@ export function SkillsPage({ lessonId }: SkillsPageProps) {
                     id="chk-mic-consent"
                     type="checkbox"
                     checked={micConsent}
-                    onChange={(e) => setMicConsent(e.target.checked)}
+                    onChange={(e) => handleConsentChange(e.target.checked)}
                     className="mt-1 w-4 h-4 accent-[#2F855A]"
                   />
                   <span>Tôi đồng ý bật micro cục bộ để ghi âm tự so sánh trên thiết bị này.</span>
@@ -431,12 +573,12 @@ export function SkillsPage({ lessonId }: SkillsPageProps) {
                   <button
                     id="btn-start-recording"
                     type="button"
-                    disabled={!micConsent}
+                    disabled={!micConsent || requestingMic}
                     onClick={() => void startLocalRecording()}
                     className="rounded-xl bg-[#E85D4A] hover:bg-[#C94635] disabled:opacity-45 text-white font-bold px-4 py-2.5 text-sm inline-flex items-center gap-2 cursor-pointer"
                   >
                     <Mic className="w-4 h-4" aria-hidden="true" />
-                    <span>Bắt đầu ghi âm</span>
+                    <span>{requestingMic ? 'Đang kết nối micro...' : 'Bắt đầu ghi âm'}</span>
                   </button>
                 ) : (
                   <button
