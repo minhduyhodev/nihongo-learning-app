@@ -39,11 +39,13 @@ async function run() {
     return { status: res.status, json, text, headers: res.headers };
   }
 
-  // 1. Frontend HTML + PWA manifest
+  // 1. Frontend HTML + PWA manifest + Service Worker
   const html = await req('/');
   assert(html.status === 200 && html.text.includes('NihonUp'), 'Frontend index HTML should load');
   const manifest = await req('/manifest.webmanifest');
   assert(manifest.status === 200 && manifest.json?.short_name === 'NihonUp', 'PWA manifest should be served');
+  const sw = await req('/sw.js');
+  assert(sw.status === 200 && sw.text.includes('nihonup-shell-v1'), 'Service Worker /sw.js should be served');
 
   // 2. Unauthenticated progress returns 401
   const unauth = await req('/api/v1/progress');
